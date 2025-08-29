@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Option Generator</title>
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      text-align: center; 
+      padding: 20px; 
+      background: linear-gradient(135deg, #6dd5ed, #2193b0);
+      min-height: 100vh;
+      color: #fff;
+    }
+    h2, h3 { margin-bottom: 15px; }
+    .container {
+      background: white;
+      color: black;
+      max-width: 400px;
+      margin: auto;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0px 5px 15px rgba(0,0,0,0.3);
+    }
+    input { 
+      padding: 10px; 
+      margin: 8px 0; 
+      width: 90%; 
+      border: 1px solid #ddd; 
+      border-radius: 8px;
+      outline: none;
+    }
+    button { 
+      padding: 10px 15px; 
+      margin: 5px; 
+      cursor: pointer; 
+      font-weight: bold;
+      border-radius: 8px;
+      border: none;
+    }
+    .btn { background: #28a745; color: white; }
+    .btn:hover { background: #218838; }
+    .del { background: #dc3545; color: white; }
+    .del:hover { background: #c82333; }
+    .box { 
+      display: block; 
+      margin: 10px auto; 
+      padding: 12px; 
+      background: #007bff; 
+      color: white; 
+      border-radius: 8px; 
+      width: 90%; 
+      text-decoration: none; 
+      font-weight: bold;
+      transition: 0.3s;
+    }
+    .box:hover {
+      background: #0056b3;
+      transform: scale(1.05);
+    }
+    .list-item {
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>⚙ Option Generator Panel</h2>
+    <input type="text" id="name" placeholder="بٹن کا نام"><br>
+    <input type="text" id="link" placeholder="بٹن کا لنک"><br>
+    <button class="btn" onclick="addOption()">➕ Add Baton</button>
+
+    <h3>📋 All Batons</h3>
+    <div id="list"></div>
+  </div>
+
+  <script>
+    const BIN_ID = "68b1606fae596e708fdacd3e";
+    const API_KEY = "$2a$10$nVIZMsRZGS/TILlwbvH6NeNN/qOSu4Z.xYITCWgXYbG6cHcCDdIO.";
+    const URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
+
+    async function loadOptions() {
+      let res = await fetch(URL, { headers: { "X-Master-Key": API_KEY }});
+      let data = await res.json();
+      let options = data.record || [];
+      let list = document.getElementById("list");
+      list.innerHTML = "";
+      options.forEach((opt, i) => {
+        list.innerHTML += `
+          <div class="list-item">
+            <a class="box" href="${opt.link}" target="_blank">${opt.name}</a>
+            <button class="del" onclick="deleteOption(${i})">🗑 Delete</button>
+          </div>
+        `;
+      });
+    }
+
+    async function addOption() {
+      let name = document.getElementById("name").value.trim();
+      let link = document.getElementById("link").value.trim();
+      if (!name || !link) return alert("براہ کرم تمام فیلڈز بھریں");
+
+      let res = await fetch(URL, { headers: { "X-Master-Key": API_KEY }});
+      let data = await res.json();
+      let options = data.record || [];
+      options.push({ name, link });
+
+      await fetch(URL, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", "X-Master-Key": API_KEY },
+        body: JSON.stringify(options)
+      });
+      document.getElementById("name").value = "";
+      document.getElementById("link").value = "";
+      loadOptions();
+    }
+
+    async function deleteOption(index) {
+      let res = await fetch(URL, { headers: { "X-Master-Key": API_KEY }});
+      let data = await res.json();
+      let options = data.record || [];
+      options.splice(index, 1);
+
+      await fetch(URL, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", "X-Master-Key": API_KEY },
+        body: JSON.stringify(options)
+      });
+      loadOptions();
+    }
+
+    loadOptions();
+  </script>
+</body>
+</html>
